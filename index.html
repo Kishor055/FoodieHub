@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FoodieHub - Online Food Ordering</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="logo">
+      <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" alt="logo" />
+      FoodieHub
+    </div>
+    <div class="search-bar">
+      <input type="text" placeholder="Search your favorite food...">
+      <button class="search-btn">🔍</button>
+    </div>
+    <div class="nav-btns">
+      <span id="welcomeMessage" class="hidden"></span>
+      <button id="loginBtn" onclick="showLogin()" class="login-register-btn">Login</button>
+      <button id="registerBtn" onclick="showRegister()" class="login-register-btn">Register</button>
+      <button id="logoutBtn" onclick="logoutUser()" class="hidden logout-btn">Logout</button>
+      <button onclick="showCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>Delicious Food Delivered Fresh & Fast</h1>
+        <p>Order your favorite meals from top restaurants, straight to your door.</p>
+        <button class="cta-button" onclick="document.querySelector('.food-sections').scrollIntoView({ behavior: 'smooth' });">Explore Menu</button>
+      </div>
+    </section>
+
+    <div class="food-sections">
+      <section class="category-section">
+        <h2>Popular Categories</h2>
+        <div class="category-grid">
+          <div class="category-card">
+            <img src="https://tse4.mm.bing.net/th?id=OIP.e5HPz6nSnraOztpoE65EFgHaE9&pid=Api&P=0&h=180" alt="Pizza Category">
+            <h4>Pizza</h4>
+          </div>
+          <div class="category-card">
+            <img src="https://tse3.mm.bing.net/th?id=OIP.lkl9IzIYsoW2celgozPDcwHaHa&pid=Api&P=0&h=180" alt="Burger Category">
+            <h4>Burgers</h4>
+          </div>
+          <div class="category-card">
+            <img src="https://tse3.mm.bing.net/th?id=OIP.2j5Nsiuwl_jUU9LFJ8JW5gHaHa&pid=Api&P=0&h=180" alt="Sushi Category">
+            <h4>Sushi</h4>
+          </div>
+          <div class="category-card">
+            <img src="https://tse3.mm.bing.net/th?id=OIP.5lwQhdSbRE7KLPYm-Uv_mAHaHa&pid=Api&P=0&h=1800" alt="Dessert Category">
+            <h4>Desserts</h4>
+          </div>
+          <div class="category-card">
+            <img src="https://tse3.mm.bing.net/th?id=OIP.5mH3m6atVE5M3xFEbDtQFwHaHa&pid=Api&P=0&h=180" alt="Salad Category">
+            <h4>Salads</h4>
+          </div>
+          <div class="category-card">
+            <img src="https://tse1.mm.bing.net/th?id=OIP.OL-vjv5QghhCtdfFJMmR9AHaHY&pid=Api&P=0&h=180" alt="Indian Food Category">
+            <h4>Indian</h4>
+          </div>
+        </div>
+      </section>
+
+      <section class="recommended-section">
+        <h2>Recommended Foods</h2>
+        <div class="grid">
+          <div class="card">
+            <img src="https://th.bing.com/th/id/OIP.CLy9ecK4T1IEPZu88hCfKAHaLH?r=0&w=2664&h=3996&rs=1&pid=ImgDetMain" alt="Classic Burger">
+            <h4>Classic Beef Burger</h4>
+            <span class="price">₹299</span>
+            <button onclick="addToCart('Classic Beef Burger', 299)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://picjumbo.com/wp-content/uploads/fries-food-free-photo-2210x1473.jpg" alt="Crispy Fries">
+            <h4>Crispy French Fries</h4>
+            <span class="price">₹120</span>
+            <button onclick="addToCart('Crispy French Fries', 120)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://product-assets.faasos.io/production/product/image_1658316871577_Double_Chicken_Feast_Pizza.jpg" alt="Pepperoni Pizza">
+            <h4>Pepperoni Feast Pizza</h4>
+            <span class="price">₹550</span>
+            <button onclick="addToCart('Pepperoni Feast Pizza', 550)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://th.bing.com/th/id/OIP.lnLnNQfEhuBOgesJQL-G5wHaHa?r=0&rs=1&pid=ImgDetMain" alt="Creamy Alfredo">
+            <h4>Creamy Chicken Alfredo</h4>
+            <span class="price">₹480</span>
+            <button onclick="addToCart('Creamy Chicken Alfredo', 480)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://th.bing.com/th/id/OIP.xBAfnZzIi56eqAs5pH_dPAHaHC?r=0&rs=1&pid=ImgDetMain" alt="Assorted Sushi">
+            <h4>Assorted Sushi Platter</h4>
+            <span class="price">₹750</span>
+            <button onclick="addToCart('Assorted Sushi Platter', 750)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://th.bing.com/th/id/OIP.zRiChJidtyojfOMLnBIN9AHaFj?r=0&rs=1&pid=ImgDetMain" alt="Lava Cake">
+            <h4>Molten Chocolate Lava Cake</h4>
+            <span class="price">₹250</span>
+            <button onclick="addToCart('Molten Chocolate Lava Cake', 250)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://imagesvc.meredithcorp.io/v3/mm/image?q=60&c=sc&poi=[1020%2C1000]&w=2000&h=1000&url=https:%2F%2Fstatic.onecms.io%2Fwp-content%2Fuploads%2Fsites%2F44%2F2022%2F09%2F12%2Frotisserie-chicken-tacos-116.jpg" alt="Spicy Tacos">
+            <h4>Spicy Chicken Tacos</h4>
+            <span class="price">₹320</span>
+            <button onclick="addToCart('Spicy Chicken Tacos', 320)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://images.immediate.co.uk/production/volatile/sites/30/2014/05/Epic-summer-salad-hub-2646e6e.jpg?quality=90&resize=960%2C872" alt="Fresh Salad">
+            <h4>Garden Fresh Salad</h4>
+            <span class="price">₹280</span>
+            <button onclick="addToCart('Garden Fresh Salad', 280)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://th.bing.com/th/id/OIP.uHIK8MHHCAWJq6VeD_1MFwHaJ4?r=0&w=1920&h=2560&rs=1&pid=ImgDetMain" alt="Stir-fry Noodles">
+            <h4>Veggie Stir-fry Noodles</h4>
+            <span class="price">₹390</span>
+            <button onclick="addToCart('Veggie Stir-fry Noodles', 390)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://www.thespruceeats.com/thmb/XDBL9gA6A6nYWUdsRZ3QwH084rk=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/SES-chicken-biryani-recipe-7367850-hero-A-ed211926bb0e4ca1be510695c15ce111.jpg" alt="Chicken Biryani">
+            <h4>Chicken Biryani</h4>
+            <span class="price">₹400</span>
+            <button onclick="addToCart('Chicken Biryani', 400)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://static.fanpage.it/wp-content/uploads/sites/22/2021/08/paneer-tikka.jpg" alt="Paneer Tikka">
+            <h4>Paneer Tikka</h4>
+            <span class="price">₹350</span>
+            <button onclick="addToCart('Paneer Tikka', 350)">Add to Cart</button>
+          </div>
+          <div class="card">
+            <img src="https://th.bing.com/th/id/OIP.nDrvoUN0DDnM6Q_ZlYXiXQHaJQ?r=0&rs=1&pid=ImgDetMain" alt="Blueberry Cheesecake">
+            <h4>Blueberry Cheesecake</h4>
+            <span class="price">₹300</span>
+            <button onclick="addToCart('Blueberry Cheesecake', 300)">Add to Cart</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="authModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close" onclick="hideAuth()">&times;</span>
+      <div id="loginForm" class="auth-form">
+        <h3>Login to FoodieHub</h3>
+        <label for="loginUsername">Username:</label>
+        <input type="text" id="loginUsername" placeholder="Enter your username" />
+        <label for="loginPassword">Password:</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" />
+        <button onclick="loginUser()">Login</button>
+        <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+      </div>
+      <div id="registerForm" class="auth-form hidden">
+        <h3>Register for FoodieHub</h3>
+        <label for="registerUsername">Username:</label>
+        <input type="text" id="registerUsername" placeholder="Choose a username" />
+        <label for="registerEmail">Email:</label>
+        <input type="email" id="registerEmail" placeholder="Enter your email" />
+        <label for="registerPassword">Password:</label>
+        <input type="password" id="registerPassword" placeholder="Create a password" />
+        <button onclick="registerUser()">Register</button>
+        <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartModal" class="modal hidden">
+    <div class="modal-content cart-modal-content">
+      <span class="close" onclick="hideCart()">&times;</span>
+      <h3>Your Cart</h3>
+      <div id="cartItemsList" class="cart-items-list">
+        <p class="empty-cart-message">Your cart is empty.</p>
+      </div>
+      <div class="cart-summary">
+        <p>Total: <span id="cartTotal">₹0</span></p>
+      </div>
+      <div class="cart-actions">
+        <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
+        <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
