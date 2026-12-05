@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+api/foodiehub.sqlite3
+api/foodiehub.sqlite3-*

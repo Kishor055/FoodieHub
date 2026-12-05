@@ -1,206 +1,117 @@
-// File: server.js
-// This is your main Express application file.
+const http = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 
-const express = require('express');
-const bodyParser = require('body-parser');
-const cors = require('cors'); // For allowing cross-origin requests from your frontend
-const authRoutes = require('./routes/auth'); // Import your authentication routes
-// const { connectDB } = require('./db'); // Assuming you have a separate db connection file
+const ROOT = __dirname;
+const CONTENT_TYPES = new Map([
+  ['.css', 'text/css; charset=utf-8'],
+  ['.html', 'text/html; charset=utf-8'],
+  ['.ico', 'image/x-icon'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.png', 'image/png'],
+  ['.svg', 'image/svg+xml'],
+  ['.webp', 'image/webp']
+]);
 
-const app = express();
-const PORT = process.env.PORT || 3001; // Backend will run on port 3001
+function setSecurityHeaders(response) {
+  response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('X-Frame-Options', 'DENY');
+  response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  response.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com data:; connect-src 'self' http://127.0.0.1:8000 http://localhost:8000 https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://*.google.com"
+  );
+}
 
-// Middleware
-app.use(bodyParser.json()); // To parse JSON request bodies
-app.use(cors()); // Enable CORS for all routes
+async function handleRequest(request, response) {
+  setSecurityHeaders(response);
 
-// Connect to database (uncomment and implement if using a traditional DB)
-// connectDB();
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { Allow: 'GET, HEAD' });
+    response.end('Method not allowed');
+    return;
+  }
 
-// API Routes
-app.use('/api/auth', authRoutes); // All auth-related routes will start with /api/auth
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  } catch (error) {
+    response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Invalid request path');
+    return;
+  }
 
-// Simple root route
-app.get('/', (req, res) => {
-    res.send('FoodieHub Backend API is running!');
-});
+  if (pathname === '/healthz') {
+    const payload = JSON.stringify({ status: 'ok' });
+    response.writeHead(200, {
+      'Cache-Control': 'no-store',
+      'Content-Type': 'application/json; charset=utf-8'
+    });
+    response.end(request.method === 'HEAD' ? undefined : payload);
+    return;
+  }
 
-// Start the server
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+  const requestedPath = pathname === '/' ? '/index.html' : pathname;
+  const segments = requestedPath.split(/[\\/]+/);
+  const candidate = path.resolve(ROOT, `.${requestedPath}`);
+  const isWithinRoot = candidate === ROOT || candidate.startsWith(`${ROOT}${path.sep}`);
+  const isHiddenPath = segments.some((segment) => segment.startsWith('.'));
+  const contentType = CONTENT_TYPES.get(path.extname(candidate).toLowerCase());
 
-```javascript
-// File: routes/auth.js
-// This file defines the authentication routes.
+  if (!isWithinRoot || isHiddenPath || !contentType) {
+    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Not found');
+    return;
+  }
 
-const express = require('express');
-const bcrypt = require('bcryptjs'); // For hashing passwords
-const jwt = require('jsonwebtoken'); // For creating JSON Web Tokens
-// const { query } = require('../db'); // Assuming a database query utility
-const router = express.Router();
-
-// Secret key for JWTs (MUST be stored securely in environment variables in production)
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretjwtkey';
-
-/**
- * @route POST /api/auth/register
- * @description Register a new user
- * @access Public
- */
-router.post('/register', async (req, res) => {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-        return res.status(400).json({ message: 'Please enter all fields' });
+  let contents;
+  try {
+    contents = await fs.readFile(candidate);
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'EISDIR') {
+      response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('Not found');
+      return;
     }
 
-    try {
-        // --- Database interaction (Conceptual) ---
-        // 1. Check if user already exists
-        // const existingUser = await query('SELECT * FROM users WHERE email = $1', [email]);
-        // if (existingUser.rows.length > 0) {
-        //     return res.status(400).json({ message: 'User already exists' });
-        // }
+    console.error(`Unable to serve ${requestedPath}:`, error);
+    response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Internal server error');
+    return;
+  }
 
-        // 2. Hash password
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
+  response.writeHead(200, {
+    'Cache-Control': 'no-cache',
+    'Content-Length': contents.length,
+    'Content-Type': contentType
+  });
+  response.end(request.method === 'HEAD' ? undefined : contents);
+}
 
-        // 3. Save user to database
-        // const newUser = await query(
-        //     'INSERT INTO users (email, password) VALUES ($1, $2) RETURNING id, email',
-        //     [email, hashedPassword]
-        // );
+function createServer() {
+  return http.createServer((request, response) => {
+    handleRequest(request, response).catch((error) => {
+      console.error('Unhandled request error:', error);
+      if (!response.headersSent) {
+        response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      }
+      response.end('Internal server error');
+    });
+  });
+}
 
-        // --- Simulated Success Response ---
-        // In a real app, newUser.rows[0] would contain the registered user info
-        const userId = 'simulated-user-id-' + Math.random().toString(36).substring(7);
-        const token = jwt.sign({ id: userId, email }, JWT_SECRET, { expiresIn: '1h' });
+if (require.main === module) {
+  const port = Number(process.env.PORT || 3000);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new RangeError('PORT must be an integer between 0 and 65535.');
+  }
 
-        res.status(201).json({
-            message: 'User registered successfully!',
-            user: { id: userId, email },
-            token
-        });
+  createServer().listen(port, () => {
+    console.log(`FoodieHub is available at http://localhost:${port}`);
+  });
+}
 
-    } catch (error) {
-        console.error('Registration error:', error);
-        res.status(500).json({ message: 'Server error during registration' });
-    }
-});
-
-/**
- * @route POST /api/auth/login
- * @description Authenticate user & get token
- * @access Public
- */
-router.post('/login', async (req, res) => {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-        return res.status(400).json({ message: 'Please enter all fields' });
-    }
-
-    try {
-        // --- Database interaction (Conceptual) ---
-        // 1. Find user by email
-        // const userResult = await query('SELECT * FROM users WHERE email = $1', [email]);
-        // if (userResult.rows.length === 0) {
-        //     return res.status(400).json({ message: 'Invalid credentials' });
-        // }
-        // const user = userResult.rows[0];
-
-        // 2. Compare provided password with hashed password in DB
-        // const isMatch = await bcrypt.compare(password, user.password);
-        // if (!isMatch) {
-        //     return res.status(400).json({ message: 'Invalid credentials' });
-        // }
-
-        // --- Simulated Success Response ---
-        // Simulate finding a user and matching password
-        if (email === 'test@example.com' && password === 'password123') { // Simple simulation
-             const userId = 'simulated-user-id-testuser';
-             const token = jwt.sign({ id: userId, email }, JWT_SECRET, { expiresIn: '1h' });
-
-             res.status(200).json({
-                 message: 'Logged in successfully!',
-                 user: { id: userId, email },
-                 token
-             });
-        } else {
-             return res.status(400).json({ message: 'Invalid credentials' });
-        }
-
-
-    } catch (error) {
-        console.error('Login error:', error);
-        res.status(500).json({ message: 'Server error during login' });
-    }
-});
-
-module.exports = router;
-
- javascript
-// File: db.js
-// This file would handle your database connection.
-// Example for PostgreSQL using 'pg' module
-
-// const { Pool } = require('pg');
-
-// const pool = new Pool({
-//     user: process.env.DB_USER || 'your_db_user',
-//     host: process.env.DB_HOST || 'localhost',
-//     database: process.env.DB_NAME || 'foodiehub_db',
-//     password: process.env.DB_PASSWORD || 'your_db_password',
-//     port: process.env.DB_PORT || 5432,
-// });
-
-// const connectDB = async () => {
-//     try {
-//         await pool.connect();
-//         console.log('PostgreSQL database connected successfully!');
-//         // You can also create tables here if they don't exist
-//         // await pool.query(`
-//         //     CREATE TABLE IF NOT EXISTS users (
-//         //         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-//         //         email VARCHAR(255) UNIQUE NOT NULL,
-//         //         password VARCHAR(255) NOT NULL,
-//         //         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-//         //     );
-//         // `);
-//     } catch (err) {
-//         console.error('Database connection error:', err);
-//         process.exit(1); // Exit process with failure
-//     }
-// };
-
-// // Export a query function to interact with the database
-// module.exports = {
-//     query: (text, params) => pool.query(text, params),
-//     connectDB
-// };
-
-
-// Example for MongoDB using 'mongoose'
-
-// const mongoose = require('mongoose');
-
-// const connectDB = async () => {
-//     try {
-//         const mongoURI = process.env.MONGO_URI || 'mongodb://localhost:27017/foodiehub_db';
-//         await mongoose.connect(mongoURI, {
-//             useNewUrlParser: true,
-//             useUnifiedTopology: true,
-//             // useCreateIndex: true, // Deprecated in newer versions
-//             // useFindAndModify: false // Deprecated in newer versions
-//         });
-//         console.log('MongoDB database connected successfully!');
-//     } catch (err) {
-//         console.error('Database connection error:', err);
-//         process.exit(1); // Exit process with failure
-//     }
-// };
-
-// module.exports = { connectDB };
-
+module.exports = { createServer };

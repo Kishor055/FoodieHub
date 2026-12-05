@@ -1,194 +1,402 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>FoodieHub - Online Food Ordering</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf4">
+  <meta name="description" content="Discover delicious meals and explore the FoodieHub sample menu.">
+  <title>FoodieHub — Discover. Order. Enjoy.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/firebase-config.js"></script>
+  <script src="/script.js" defer></script>
+  <script type="module" src="/auth.js"></script>
 </head>
 <body>
-  <header class="top-bar">
-    <div class="logo">
-      <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" alt="logo" />
-      FoodieHub
+  <header class="site-header">
+    <div class="header-main">
+      <a class="brand" href="#home" aria-label="FoodieHub home">
+        <span class="brand-mark" aria-hidden="true">f</span>
+        <span>foodie<span class="brand-accent">hub</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#restaurants">Restaurants</a>
+        <a href="#stays">Stays</a>
+        <a href="#categories">Categories</a>
+        <a href="#menu">Menu</a>
+        <a href="#offers">Our picks</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="account-actions">
+        <span id="welcomeMessage" class="welcome-message hidden"></span>
+        <button id="loginBtn" class="text-button" type="button" data-open-auth="login">Log in</button>
+        <button id="registerBtn" class="button button-small button-dark" type="button" data-open-auth="register">Sign up</button>
+        <button id="logoutBtn" class="text-button hidden" type="button">Log out</button>
+      </div>
     </div>
-    <div class="search-bar">
-      <input type="text" placeholder="Search your favorite food...">
-      <button class="search-btn">🔍</button>
-    </div>
-    <div class="nav-btns">
-      <span id="welcomeMessage" class="hidden"></span>
-      <button id="loginBtn" onclick="showLogin()" class="login-register-btn">Login</button>
-      <button id="registerBtn" onclick="showRegister()" class="login-register-btn">Register</button>
-      <button id="logoutBtn" onclick="logoutUser()" class="hidden logout-btn">Logout</button>
-      <button onclick="showCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+    <div class="header-tools">
+      <form id="searchForm" class="search-bar" role="search">
+        <label class="sr-only" for="foodSearch">Search sample dishes and restaurants</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="foodSearch" type="search" placeholder="Search dishes, restaurants, cuisines..." autocomplete="off">
+        <button id="clearSearch" class="clear-search hidden" type="button" aria-label="Clear search">×</button>
+      </form>
+      <button id="cartButton" class="cart-button" type="button" aria-label="Open shopping cart">
+        <span aria-hidden="true">Bag</span>
+        <span class="cart-label">Cart</span>
+        <span id="cartCount" class="cart-count" aria-live="polite">0</span>
+      </button>
     </div>
   </header>
 
   <main>
-    <section class="hero-section">
-      <div class="hero-content">
-        <h1>Delicious Food Delivered Fresh & Fast</h1>
-        <p>Order your favorite meals from top restaurants, straight to your door.</p>
-        <button class="cta-button" onclick="document.querySelector('.food-sections').scrollIntoView({ behavior: 'smooth' });">Explore Menu</button>
+    <section id="home" class="hero page-width" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> GOOD FOOD, GOOD MOOD</span>
+        <h1 id="hero-title">A little joy,<br>delivered <span>fresh.</span></h1>
+        <p>Find something delicious for the moment you’re in. Explore sample kitchens and menus, then make it a good one.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#menu">Explore the menu <span aria-hidden="true">→</span></a>
+          <span class="delivery-note"><span class="delivery-icon" aria-hidden="true">✦</span> Made for your cravings</span>
+        </div>
+        <div class="hero-social-proof" aria-label="Freshly prepared, thoughtfully selected">
+          <span class="avatar-stack" aria-hidden="true"><i>J</i><i>A</i><i>M</i></span>
+          <span><strong>Good things</strong><br>are on the menu</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Freshly baked pizza topped with basil" fetchpriority="high">
+        <div class="hero-image-label">
+          <span class="label-icon" aria-hidden="true">✦</span>
+          <span><strong>Made to make you smile</strong><small>Explore something new today</small></span>
+        </div>
+        <span class="hero-sparkle sparkle-one" aria-hidden="true">✳</span>
+        <span class="hero-sparkle sparkle-two" aria-hidden="true">✦</span>
+      </div>
+      <div class="hero-stamp" aria-hidden="true"><span>GOOD<br>FOOD<br>CLUB</span></div>
+    </section>
+
+    <section id="categories" class="section page-width" aria-labelledby="categories-title">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">A LITTLE BIT OF EVERYTHING</span>
+          <h2 id="categories-title">What sounds good?</h2>
+        </div>
+        <a class="subtle-link" href="#menu">Browse the menu <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="category-grid" aria-label="Filter menu by category">
+        <button class="category-card category-all selected" type="button" data-filter="all" aria-pressed="true">
+          <span class="category-emoji" aria-hidden="true">✦</span><span>Everything</span>
+        </button>
+        <button class="category-card" type="button" data-filter="pizza" aria-pressed="false">
+          <span class="category-emoji" aria-hidden="true">🍕</span><span>Pizza</span>
+        </button>
+        <button class="category-card" type="button" data-filter="burgers" aria-pressed="false">
+          <span class="category-emoji" aria-hidden="true">🍔</span><span>Burgers</span>
+        </button>
+        <button class="category-card" type="button" data-filter="indian" aria-pressed="false">
+          <span class="category-emoji" aria-hidden="true">🍛</span><span>Indian</span>
+        </button>
+        <button class="category-card" type="button" data-filter="healthy" aria-pressed="false">
+          <span class="category-emoji" aria-hidden="true">🥗</span><span>Fresh &amp; light</span>
+        </button>
+        <button class="category-card" type="button" data-filter="desserts" aria-pressed="false">
+          <span class="category-emoji" aria-hidden="true">🍰</span><span>Desserts</span>
+        </button>
       </div>
     </section>
 
-    <div class="food-sections">
-      <section class="category-section">
-        <h2>Popular Categories</h2>
-        <div class="category-grid">
-          <div class="category-card">
-            <img src="https://tse4.mm.bing.net/th?id=OIP.e5HPz6nSnraOztpoE65EFgHaE9&pid=Api&P=0&h=180" alt="Pizza Category">
-            <h4>Pizza</h4>
+    <section id="restaurants" class="section restaurant-section" aria-labelledby="restaurants-title">
+      <div class="page-width">
+        <div class="section-heading restaurant-heading">
+          <div>
+            <span class="eyebrow">A TASTE OF THE NEIGHBOURHOOD</span>
+            <h2 id="restaurants-title">Meet the kitchens</h2>
+            <p class="section-description">Browse sample restaurants and explore the dishes on their menus.</p>
           </div>
-          <div class="category-card">
-            <img src="https://tse3.mm.bing.net/th?id=OIP.lkl9IzIYsoW2celgozPDcwHaHa&pid=Api&P=0&h=180" alt="Burger Category">
-            <h4>Burgers</h4>
-          </div>
-          <div class="category-card">
-            <img src="https://tse3.mm.bing.net/th?id=OIP.2j5Nsiuwl_jUU9LFJ8JW5gHaHa&pid=Api&P=0&h=180" alt="Sushi Category">
-            <h4>Sushi</h4>
-          </div>
-          <div class="category-card">
-            <img src="https://tse3.mm.bing.net/th?id=OIP.5lwQhdSbRE7KLPYm-Uv_mAHaHa&pid=Api&P=0&h=1800" alt="Dessert Category">
-            <h4>Desserts</h4>
-          </div>
-          <div class="category-card">
-            <img src="https://tse3.mm.bing.net/th?id=OIP.5mH3m6atVE5M3xFEbDtQFwHaHa&pid=Api&P=0&h=180" alt="Salad Category">
-            <h4>Salads</h4>
-          </div>
-          <div class="category-card">
-            <img src="https://tse1.mm.bing.net/th?id=OIP.OL-vjv5QghhCtdfFJMmR9AHaHY&pid=Api&P=0&h=180" alt="Indian Food Category">
-            <h4>Indian</h4>
-          </div>
+          <span id="restaurantResultsCount" class="results-count" aria-live="polite"></span>
         </div>
-      </section>
+        <p class="sample-data-note"><span aria-hidden="true">ⓘ</span> Sample listings for the demo. Ratings, delivery times, and open status are illustrative, not live data.</p>
+        <div class="restaurant-filters" aria-label="Filter sample restaurants">
+          <label class="restaurant-search">
+            <span class="sr-only">Search restaurants and cuisines</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="restaurantSearch" type="search" placeholder="Restaurant or cuisine" autocomplete="off">
+          </label>
+          <label class="filter-field">
+            <span>Cuisine</span>
+            <select id="cuisineFilter" aria-label="Filter by cuisine">
+              <option value="all">All cuisines</option>
+              <option value="American">American</option>
+              <option value="Indian">Indian</option>
+              <option value="Italian">Italian</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Mexican">Mexican</option>
+              <option value="Healthy">Healthy</option>
+              <option value="Dessert">Dessert</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Rating</span>
+            <select id="ratingFilter" aria-label="Minimum restaurant rating">
+              <option value="0">Any rating</option>
+              <option value="4.5">4.5 and up</option>
+              <option value="4.7">4.7 and up</option>
+              <option value="4.8">4.8 and up</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Price range</span>
+            <select id="priceFilter" aria-label="Filter by sample price tier">
+              <option value="0">Any price</option>
+              <option value="1">Budget · ₹</option>
+              <option value="2">Mid-range · ₹₹</option>
+              <option value="3">Premium · ₹₹₹</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Delivery</span>
+            <select id="deliveryFilter" aria-label="Maximum sample delivery time">
+              <option value="0">Any time</option>
+              <option value="25">Up to 25 min</option>
+              <option value="30">Up to 30 min</option>
+              <option value="35">Up to 35 min</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Sort by</span>
+            <select id="restaurantSort" aria-label="Sort restaurants">
+              <option value="popular">Popular</option>
+              <option value="rating">Top rated</option>
+              <option value="delivery">Fastest delivery</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+          </label>
+          <label class="open-filter">
+            <input id="openNowFilter" type="checkbox">
+            <span>Sample open now</span>
+          </label>
+          <button id="clearRestaurantFilters" class="reset-button restaurant-reset" type="button">Reset filters</button>
+        </div>
+        <div id="restaurantGrid" class="restaurant-grid" aria-live="polite"></div>
+        <div id="restaurantEmptyState" class="empty-state hidden">
+          <span class="empty-state-icon" aria-hidden="true">⌕</span>
+          <h3>No restaurants match</h3>
+          <p>Try changing a filter or searching for another cuisine.</p>
+          <button id="restaurantEmptyReset" class="button button-outline" type="button">Show all restaurants</button>
+        </div>
+        <div class="restaurant-more-wrap">
+          <button id="showMoreRestaurants" class="button button-outline hidden" type="button">Show more restaurants <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
+    </section>
 
-      <section class="recommended-section">
-        <h2>Recommended Foods</h2>
-        <div class="grid">
-          <div class="card">
-            <img src="https://th.bing.com/th/id/OIP.CLy9ecK4T1IEPZu88hCfKAHaLH?r=0&w=2664&h=3996&rs=1&pid=ImgDetMain" alt="Classic Burger">
-            <h4>Classic Beef Burger</h4>
-            <span class="price">₹299</span>
-            <button onclick="addToCart('Classic Beef Burger', 299)">Add to Cart</button>
+    <section id="stays" class="section stays-section" aria-labelledby="stays-title">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">A GOOD NIGHT'S STAY</span>
+            <h2 id="stays-title">Find your next getaway</h2>
+            <p class="section-description">Search sample stays, compare room options, and make a demo reservation.</p>
           </div>
-          <div class="card">
-            <img src="https://picjumbo.com/wp-content/uploads/fries-food-free-photo-2210x1473.jpg" alt="Crispy Fries">
-            <h4>Crispy French Fries</h4>
-            <span class="price">₹120</span>
-            <button onclick="addToCart('Crispy French Fries', 120)">Add to Cart</button>
+          <span id="hotelResultsCount" class="results-count" aria-live="polite"></span>
+        </div>
+        <p class="sample-data-note"><span aria-hidden="true">ⓘ</span> Sample hotels and prices for demonstration only. No payment is collected and no real stay is booked.</p>
+        <form id="hotelSearchForm" class="stay-search-form" aria-label="Search stays">
+          <label class="stay-search-field">
+            <span>Destination</span>
+            <input id="hotelCity" name="city" type="search" placeholder="Any destination" autocomplete="off">
+          </label>
+          <label class="stay-search-field">
+            <span>Check in</span>
+            <input id="hotelCheckIn" name="check_in" type="date" required>
+          </label>
+          <label class="stay-search-field">
+            <span>Check out</span>
+            <input id="hotelCheckOut" name="check_out" type="date" required>
+          </label>
+          <label class="stay-search-field stay-guests-field">
+            <span>Guests</span>
+            <select id="hotelGuests" name="guests">
+              <option value="1">1 guest</option>
+              <option value="2" selected>2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+            </select>
+          </label>
+          <button class="button button-primary stay-search-button" type="submit">Search stays <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="hotelSearchStatus" class="api-status" role="status" aria-live="polite">Loading stays…</p>
+        <div id="hotelGrid" class="hotel-grid" aria-live="polite"></div>
+        <div id="hotelEmptyState" class="empty-state hidden">
+          <span class="empty-state-icon" aria-hidden="true">⌕</span>
+          <h3>No stays found</h3>
+          <p>Try a different destination or change your stay dates.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="section menu-section" aria-labelledby="menu-title">
+      <div class="page-width">
+        <div class="section-heading menu-heading">
+          <div>
+            <span class="eyebrow">GOOD THINGS, MADE TO BE SHARED</span>
+            <h2 id="menu-title">Popular picks</h2>
+            <p id="menuDescription" class="section-description">A sample of the dishes waiting to become your new favorites.</p>
           </div>
-          <div class="card">
-            <img src="https://product-assets.faasos.io/production/product/image_1658316871577_Double_Chicken_Feast_Pizza.jpg" alt="Pepperoni Pizza">
-            <h4>Pepperoni Feast Pizza</h4>
-            <span class="price">₹550</span>
-            <button onclick="addToCart('Pepperoni Feast Pizza', 550)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://th.bing.com/th/id/OIP.lnLnNQfEhuBOgesJQL-G5wHaHa?r=0&rs=1&pid=ImgDetMain" alt="Creamy Alfredo">
-            <h4>Creamy Chicken Alfredo</h4>
-            <span class="price">₹480</span>
-            <button onclick="addToCart('Creamy Chicken Alfredo', 480)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://th.bing.com/th/id/OIP.xBAfnZzIi56eqAs5pH_dPAHaHC?r=0&rs=1&pid=ImgDetMain" alt="Assorted Sushi">
-            <h4>Assorted Sushi Platter</h4>
-            <span class="price">₹750</span>
-            <button onclick="addToCart('Assorted Sushi Platter', 750)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://th.bing.com/th/id/OIP.zRiChJidtyojfOMLnBIN9AHaFj?r=0&rs=1&pid=ImgDetMain" alt="Lava Cake">
-            <h4>Molten Chocolate Lava Cake</h4>
-            <span class="price">₹250</span>
-            <button onclick="addToCart('Molten Chocolate Lava Cake', 250)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://imagesvc.meredithcorp.io/v3/mm/image?q=60&c=sc&poi=[1020%2C1000]&w=2000&h=1000&url=https:%2F%2Fstatic.onecms.io%2Fwp-content%2Fuploads%2Fsites%2F44%2F2022%2F09%2F12%2Frotisserie-chicken-tacos-116.jpg" alt="Spicy Tacos">
-            <h4>Spicy Chicken Tacos</h4>
-            <span class="price">₹320</span>
-            <button onclick="addToCart('Spicy Chicken Tacos', 320)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://images.immediate.co.uk/production/volatile/sites/30/2014/05/Epic-summer-salad-hub-2646e6e.jpg?quality=90&resize=960%2C872" alt="Fresh Salad">
-            <h4>Garden Fresh Salad</h4>
-            <span class="price">₹280</span>
-            <button onclick="addToCart('Garden Fresh Salad', 280)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://th.bing.com/th/id/OIP.uHIK8MHHCAWJq6VeD_1MFwHaJ4?r=0&w=1920&h=2560&rs=1&pid=ImgDetMain" alt="Stir-fry Noodles">
-            <h4>Veggie Stir-fry Noodles</h4>
-            <span class="price">₹390</span>
-            <button onclick="addToCart('Veggie Stir-fry Noodles', 390)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://www.thespruceeats.com/thmb/XDBL9gA6A6nYWUdsRZ3QwH084rk=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/SES-chicken-biryani-recipe-7367850-hero-A-ed211926bb0e4ca1be510695c15ce111.jpg" alt="Chicken Biryani">
-            <h4>Chicken Biryani</h4>
-            <span class="price">₹400</span>
-            <button onclick="addToCart('Chicken Biryani', 400)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://static.fanpage.it/wp-content/uploads/sites/22/2021/08/paneer-tikka.jpg" alt="Paneer Tikka">
-            <h4>Paneer Tikka</h4>
-            <span class="price">₹350</span>
-            <button onclick="addToCart('Paneer Tikka', 350)">Add to Cart</button>
-          </div>
-          <div class="card">
-            <img src="https://th.bing.com/th/id/OIP.nDrvoUN0DDnM6Q_ZlYXiXQHaJQ?r=0&rs=1&pid=ImgDetMain" alt="Blueberry Cheesecake">
-            <h4>Blueberry Cheesecake</h4>
-            <span class="price">₹300</span>
-            <button onclick="addToCart('Blueberry Cheesecake', 300)">Add to Cart</button>
+          <div class="menu-tools">
+            <label class="menu-sort">
+              <span>Sort by</span>
+              <select id="menuSort" aria-label="Sort dishes">
+                <option value="recommended">Recommended</option>
+                <option value="rating">Top rated</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+              </select>
+            </label>
+            <button id="favoritesToggle" class="favorites-toggle" type="button" aria-pressed="false">
+              <span aria-hidden="true">♥</span> <span id="favoritesLabel">Favorites</span> <span id="favoritesCount" class="favorites-count">0</span>
+            </button>
+            <span id="resultsCount" class="results-count" aria-live="polite"></span>
           </div>
         </div>
-      </section>
-    </div>
+        <div id="activeFilters" class="active-filters hidden">
+          <span id="activeFilterLabel"></span>
+          <button id="resetFilters" class="reset-button" type="button">Clear filters <span aria-hidden="true">×</span></button>
+        </div>
+        <div id="foodGrid" class="food-grid" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <span class="empty-state-icon" aria-hidden="true">⌕</span>
+          <h3 id="emptyTitle">No dishes found</h3>
+          <p id="emptyDescription">Try a different search or clear your filters.</p>
+          <button id="emptyReset" class="button button-outline" type="button">Show all dishes</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="offers" class="feature-banner page-width" aria-labelledby="feature-title">
+      <div class="feature-copy">
+        <span class="eyebrow">A GOOD PLACE TO START</span>
+        <h2 id="feature-title">Your next favorite<br>is just a bite away.</h2>
+        <p>Take a look around, find your craving, and add something tasty to your demo cart.</p>
+        <a class="button button-light" href="#menu">Find your favorite <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="feature-art" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="">
+        <span class="feature-note">A fresh<br>little delight</span>
+      </div>
+    </section>
+
+    <section id="about" class="about-section page-width">
+      <span class="eyebrow">HELLO, FOOD LOVER</span>
+      <h2>A home for your next<br><span>“that was so good.”</span></h2>
+      <p>FoodieHub is a food-ordering experience in progress. This release offers sample restaurant listings, linked menus, and a browser-saved demo cart.</p>
+    </section>
   </main>
 
-  <div id="authModal" class="modal hidden">
-    <div class="modal-content">
-      <span class="close" onclick="hideAuth()">&times;</span>
-      <div id="loginForm" class="auth-form">
-        <h3>Login to FoodieHub</h3>
-        <label for="loginUsername">Username:</label>
-        <input type="text" id="loginUsername" placeholder="Enter your username" />
-        <label for="loginPassword">Password:</label>
-        <input type="password" id="loginPassword" placeholder="Enter your password" />
-        <button onclick="loginUser()">Login</button>
-        <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
-      </div>
-      <div id="registerForm" class="auth-form hidden">
-        <h3>Register for FoodieHub</h3>
-        <label for="registerUsername">Username:</label>
-        <input type="text" id="registerUsername" placeholder="Choose a username" />
-        <label for="registerEmail">Email:</label>
-        <input type="email" id="registerEmail" placeholder="Enter your email" />
-        <label for="registerPassword">Password:</label>
-        <input type="password" id="registerPassword" placeholder="Create a password" />
-        <button onclick="registerUser()">Register</button>
-        <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
-      </div>
+  <footer class="site-footer">
+    <div class="footer-main page-width">
+      <a class="brand footer-brand" href="#home" aria-label="FoodieHub home">
+        <span class="brand-mark" aria-hidden="true">f</span>
+        <span>foodie<span class="brand-accent">hub</span></span>
+      </a>
+      <p>Discover. Order. Enjoy.</p>
+      <a class="footer-top-link" href="#home">Back to top ↑</a>
     </div>
+    <div class="footer-bottom page-width">
+      <span>© <span id="currentYear"></span> FoodieHub</span>
+      <span>Sample storefront · No real orders or payments are processed</span>
+    </div>
+  </footer>
+
+  <div id="authModal" class="modal hidden" aria-hidden="true">
+    <section class="modal-panel auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close dialog">×</button>
+      <span class="eyebrow">WELCOME TO FOODIEHUB</span>
+      <h2 id="authTitle">Good to see you.</h2>
+      <p id="authSetupStatus" class="demo-notice" role="status" aria-live="polite">Checking Firebase Authentication setup…</p>
+      <button id="googleSignInButton" class="button google-sign-in" type="button">
+        <svg aria-hidden="true" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.88 13.72 17.48 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.46-4.12 7.15-10.2 7.15-17.59Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.2 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.86l-7.65-5.94c-2.13 1.43-4.85 2.3-8.25 2.3-6.52 0-12.12-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+        Continue with Google
+      </button>
+      <div class="auth-divider"><span>or continue with email</span></div>
+      <form id="loginForm" class="auth-form">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="email" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary form-submit" type="submit">Log in</button>
+        <p class="form-switch"><button id="forgotPasswordButton" type="button" class="link-button">Forgot password?</button></p>
+        <p class="form-switch">New here? <button type="button" class="link-button" data-auth-view="register">Create an account</button></p>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label for="registerName">Name</label>
+        <input id="registerName" name="name" type="text" autocomplete="name" minlength="2" maxlength="60" required>
+        <label for="registerEmail">Email</label>
+        <input id="registerEmail" name="email" type="email" autocomplete="email" required>
+        <label for="registerPassword">Password <span class="label-hint">6 characters minimum</span></label>
+        <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" required>
+        <button class="button button-primary form-submit" type="submit">Create account</button>
+        <p class="form-switch">Already have an account? <button type="button" class="link-button" data-auth-view="login">Log in</button></p>
+      </form>
+    </section>
   </div>
 
-  <div id="cartModal" class="modal hidden">
-    <div class="modal-content cart-modal-content">
-      <span class="close" onclick="hideCart()">&times;</span>
-      <h3>Your Cart</h3>
-      <div id="cartItemsList" class="cart-items-list">
-        <p class="empty-cart-message">Your cart is empty.</p>
+  <div id="cartModal" class="modal hidden" aria-hidden="true">
+    <section class="modal-panel cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close cart">×</button>
+      <span class="eyebrow">YOUR GOODIES</span>
+      <h2 id="cartTitle">Your cart <span id="cartItemCount" class="cart-title-count"></span></h2>
+      <p class="demo-notice">Sample cart only — checkout does not place a real order.</p>
+      <div id="cartItemsList" class="cart-items-list"></div>
+      <div class="cart-empty hidden" id="cartEmpty">
+        <span aria-hidden="true">🛍️</span>
+        <p>Your cart is ready for something delicious.</p>
+        <button class="button button-outline" type="button" data-close-modal>Explore the menu</button>
       </div>
-      <div class="cart-summary">
-        <p>Total: <span id="cartTotal">₹0</span></p>
+      <div id="cartSummary" class="cart-summary">
+        <div class="cart-total-row"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div>
+        <span class="cart-summary-note">Taxes and delivery are not included in this demo.</span>
+        <button id="checkoutButton" class="button button-primary checkout-button" type="button">Print demo receipt <span aria-hidden="true">→</span></button>
+        <button id="clearCartButton" class="clear-cart-button" type="button">Clear cart</button>
       </div>
-      <div class="cart-actions">
-        <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
-        <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
-      </div>
-    </div>
+    </section>
   </div>
 
-  <script src="script.js"></script>
+  <div id="restaurantModal" class="modal hidden" aria-hidden="true">
+    <section class="modal-panel restaurant-detail-panel" role="dialog" aria-modal="true" aria-labelledby="restaurantDetailTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close restaurant details">×</button>
+      <div id="restaurantDetailContent"></div>
+    </section>
+  </div>
+
+  <div id="stayBookingModal" class="modal hidden" aria-hidden="true">
+    <section class="modal-panel stay-booking-panel" role="dialog" aria-modal="true" aria-labelledby="stayBookingTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close reservation">×</button>
+      <span class="eyebrow">MAKE IT A GETAWAY</span>
+      <h2 id="stayBookingTitle">Reserve a room</h2>
+      <p id="stayBookingSummary" class="section-description"></p>
+      <form id="stayBookingForm" class="auth-form">
+        <label for="roomTypeSelect">Room type</label>
+        <select id="roomTypeSelect" name="room_type_id" required></select>
+        <p id="roomTypeDescription" class="room-type-description"></p>
+        <label for="bookingGuestName">Your name</label>
+        <input id="bookingGuestName" name="guest_name" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+        <label for="bookingGuestEmail">Contact email</label>
+        <input id="bookingGuestEmail" name="guest_email" type="email" autocomplete="email" maxlength="254" required>
+        <p id="bookingPriceSummary" class="booking-price-summary"></p>
+        <p id="stayBookingError" class="booking-error hidden" role="alert"></p>
+        <button id="confirmStayBooking" class="button button-primary form-submit" type="submit">Confirm sample reservation</button>
+      </form>
+      <div id="stayBookingConfirmation" class="booking-confirmation hidden" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript-message">Enable JavaScript to search the menu and use the sample cart.</p></noscript>
 </body>
 </html>
